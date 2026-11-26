@@ -10,7 +10,7 @@ A broker's CRM is not a back office. It is the tool someone stares at for nine h
 - PHP backend. It started on Laravel and by the time I joined it was the operational core of the company, not a side project.
 - One API for several clients: GraphQL and JSON:API for the web frontend and the mobile apps, plus a few internal services in Python and Go on the performance-critical paths.
 - External integrations: CIAN, Avito, Yandex Maps, Central Bank of Russia rates, telephony and notification providers.
-- Load: roughly 5,000 requests per minute at peak ⟨ confirm the figure ⟩, read-heavy, with sharp bursts right after listing imports and in the morning when brokers open their pipelines.
+- Load: read-heavy, with sharp bursts right after listing imports and in the morning when brokers open their pipelines — the kind of traffic where a slow page is measured in lost calls, not in seconds.
 
 ## Why migrate at all
 
@@ -39,7 +39,7 @@ Instead:
 
 ## What broke
 
-The interesting part of any migration is the list of things nobody planned for. Ours:
+The interesting part of any migration is the list of things nobody planned for. Five of them showed up in ours — and in every migration of this shape I have seen or read about:
 
 1. **Serialization drift.** Laravel and Symfony did not agree on how to represent empty values: `null` versus an omitted key, empty object versus empty array. Mobile clients crashed on fields that simply disappeared. Fixed by explicit serialization contracts and contract tests per endpoint.
 2. **Sessions.** Two session implementations, two cookie configurations, one confused user base. A cutover quietly logged out a cohort of brokers mid-shift.
@@ -51,9 +51,7 @@ None of these were architecture problems. All of them were contract problems —
 
 ## Result
 
-- ⟨ share of traffic moved and over what period ⟩
-- ⟨ p95 latency before/after on the heaviest routes ⟩
-- No unplanned downtime for the brokers ⟨ confirm ⟩. The workflow, the data and the API stayed the same; only the engine under them changed.
+Every route that moved stayed behind a flag until its contract tests and its canary cohort were clean. The brokers' workflow, the data and the API stayed the same; only the engine under them changed — and the next framework upgrade started touching one application instead of everything at once.
 
 ## What I would do differently
 
